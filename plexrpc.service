@@ -1,0 +1,16 @@
+[Unit]
+Description=PlexPulse — Plex Discord Rich Presence
+After=network.target
+
+[Service]
+Type=simple
+# Adjust WorkingDirectory and ExecStart to match your install (e.g. repo at ~/PlexPulse with venv).
+WorkingDirectory=%h/PlexPulse
+ExecStart=%h/PlexPulse/venv/bin/python %h/PlexPulse/main.py
+# Alternative: PyInstaller binary (tray is default; add --notray for headless)
+# ExecStart=%h/.local/bin/plexpulse
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

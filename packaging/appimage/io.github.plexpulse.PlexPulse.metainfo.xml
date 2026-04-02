@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.plexpulse.PlexPulse</id>
+  <name>PlexPulse</name>
+  <summary>Plex playback as Discord Rich Presence</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>Linux desktop app that shows your current Plex activity as Discord Rich Presence.</p>
+  </description>
+  <launchable type="desktop-id">PlexPulse.desktop</launchable>
+  <url type="homepage">https://github.com/TomGUN02/PlexPulse</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-04-01"/>
+  </releases>
+</component>

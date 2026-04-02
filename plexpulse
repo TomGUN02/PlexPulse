@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Launcher for GUI / menu: runs PlexPulse without needing an open terminal.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -x "${ROOT}/venv/bin/python" ]]; then
+  exec "${ROOT}/venv/bin/python" "${ROOT}/main.py" --tray "$@"
+else
+  exec python3 "${ROOT}/main.py" --tray "$@"
+fi
