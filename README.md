@@ -128,19 +128,6 @@ If `appimagetool` is on your `PATH`, you can omit `APPIMAGETOOL`.
 ### Gear Lever won’t install the AppImage?
 
 [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) sometimes refuses metadata extraction. Try **Settings** → disable “safe mechanisms to load metadata”, or use **Gear Lever 4.2.2+**. You can always run the AppImage with `chmod +x` and execute it directly.
-
-### GitHub Releases (CI)
-
-Push a version tag to build and attach the AppImage automatically ([workflow](.github/workflows/release.yml)):
-
-```bash
-git push origin main
-git tag v1.1.0
-git push origin v1.1.0
-```
-
-You can also run **Release** manually from the **Actions** tab (artifact upload, no tag required).
-
 ---
 
 ## Discord Rich Presence
