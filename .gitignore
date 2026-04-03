@@ -9,23 +9,44 @@ __pycache__/
 dist/
 build/
 *.egg
+pip-wheel-metadata/
+share/python-wheels/
 
-# Virtualenv
+# Virtual environments
 venv/
 .venv/
 env/
+ENV/
+
+# Testing / coverage / type-check caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.hypothesis/
+
+# Cursor — local debug logs (session NDJSON, etc.)
+.cursor/debug*.log
 
 # IDE / OS
 .vscode/
 .idea/
 *.swp
+*~
 .DS_Store
+Thumbs.db
 
-# PyInstaller / AppImage
+# PyInstaller / AppImage / local binary outputs
 *.manifest
 *.spec.bak
 PlexPulse.AppDir/
+*.AppImage
 
 # Local / secrets (never commit)
 .env
+.env.*
 *.local

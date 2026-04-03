@@ -288,20 +288,27 @@ class PlexPresence:
         if not sessions:
             return None
 
-        user = self.config.get("user_filter", "").lower()
+        user_filter = (self.config.get("user_filter") or "").strip()
+        user = user_filter.lower()
         filtered = []
         for s, plex in sessions:
             try:
                 usernames = getattr(s, "usernames", [])
                 if not usernames:
-                    filtered.append((s, plex))
+                    # Only include unidentified sessions in "all users" mode; otherwise we cannot
+                    # tell whose playback it is and would leak other users when we're idle.
+                    if not user_filter:
+                        filtered.append((s, plex))
                     continue
-                if any(user in u.lower() for u in usernames):
+                if not user_filter or any(user in u.lower() for u in usernames):
                     filtered.append((s, plex))
             except Exception:
                 pass
 
-        sessions = filtered if filtered else sessions
+        if user_filter:
+            sessions = filtered
+        else:
+            sessions = filtered if filtered else sessions
 
         active_sessions = []
         for s, plex in sessions:
@@ -383,8 +390,8 @@ class PlexPresence:
         except Exception:
             pass
 
-        # Spotify-style LISTENING: Discord shows "Listening to <name>" — use name "Music" like first-party music.
-        # details = song (bold), state = "by Artist" + newline + "on Album" (RPC has no third field).
+        # LISTENING → Discord: "Listening to <name>". Use name "Plexamp" to match Plexamp branding.
+        # details = track (bold), state = artist / album (RPC has no third line for extra fields).
         if current.type == "track":
             cover = self.get_poster_url(getattr(current, "parentThumb", None), current_plex)
             artist = current.grandparentTitle or "Unknown Artist"
@@ -394,7 +401,7 @@ class PlexPresence:
             if album:
                 state_lines += f"\non {album}"
             return {
-                "name": "Music",
+                "name": "Plexamp",
                 "details": track,
                 "state": state_lines,
                 "status_display_type": StatusDisplayType.DETAILS,
@@ -406,14 +413,20 @@ class PlexPresence:
                 "activity_type": ActivityType.LISTENING,
             }
 
-        # TV — details: series name; state: episode
+        # WATCHING → Discord: "Watching <name>". name "Plex" gives header "Watching Plex"; title stays in details.
         if current.type == "episode":
             cover = self.get_poster_url(getattr(current, "grandparentThumb", None), current_plex)
             series = current.grandparentTitle or "Unknown"
+            ep_title = current.title or "Episode"
+            si = int(getattr(current, "parentIndex", 0) or 0)
+            ei = int(getattr(current, "index", 0) or 0)
+            ep_line = f"S{si:02d}E{ei:02d} - {ep_title}"
+            if len(ep_line) > 128:
+                ep_line = ep_line[:125] + "..."
             return {
-                "name": series,
+                "name": "Plex",
                 "details": series,
-                "state": f"S{current.parentIndex:02d}E{current.index:02d} · {current.title}",
+                "state": ep_line,
                 "status_display_type": StatusDisplayType.DETAILS,
                 "large_image": cover,
                 "large_text": series,
@@ -422,17 +435,17 @@ class PlexPresence:
                 "activity_type": ActivityType.WATCHING,
             }
 
-        # MOVIE — details: film title
+        # MOVIE — same header "Watching Plex"; details = film title; state like reference cards
         cover = self.get_poster_url(getattr(current, "thumb", None), current_plex)
         title = current.title or "Unknown"
         return {
-            "name": title,
+            "name": "Plex",
             "details": title,
-            "state": "🎬 Movie",
+            "state": "Playing",
             "status_display_type": StatusDisplayType.DETAILS,
             "large_image": cover,
             "large_text": title,
-            "small_text": "Watching",
+            "small_text": "🎬 Movie",
             "start": start, "end": end,
             "activity_type": ActivityType.WATCHING,
         }

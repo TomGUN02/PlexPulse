@@ -1,0 +1,10 @@
+[project]
+name = "plexpulse"
+version = "1.1.0"
+requires-python = ">=3.10"
+# Runtime deps: requirements.txt. Build: requirements-dev.txt.
+
+[tool.pyright]
+venvPath = "."
+venv = "venv"
+# If you use `.venv` instead, change `venv` above to `.venv`.

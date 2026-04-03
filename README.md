@@ -135,8 +135,8 @@ Push a version tag to build and attach the AppImage automatically ([workflow](.g
 
 ```bash
 git push origin main
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 You can also run **Release** manually from the **Actions** tab (artifact upload, no tag required).
