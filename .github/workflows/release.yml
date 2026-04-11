@@ -1,4 +1,4 @@
-# Build PyInstaller binary + AppImage and attach to a GitHub Release when you push a tag like v1.1.0.
+# Build PyInstaller binary + AppImage and attach to a GitHub Release when you push a tag like v1.1.1.
 # Manual runs upload the AppImage as a workflow artifact (no release).
 name: Release
 

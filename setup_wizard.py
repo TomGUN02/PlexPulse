@@ -7,9 +7,11 @@ Requires: PySide6, plexapi
 import os
 import sys
 import json
+import html
 import webbrowser
 import time
 import threading
+import subprocess
 
 from plexapi.myplex import MyPlexAccount, MyPlexPinLogin
 
@@ -23,6 +25,34 @@ def save_config(data: dict):
     os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
     with open(CONFIG_PATH, "w") as f:
         json.dump(data, f, indent=2)
+
+
+def open_url_for_login(url: str) -> None:
+    """
+    Open OAuth URL on Linux: Qt uses the desktop portal/session (works better on
+    Wayland than webbrowser alone); fall back to xdg-open and webbrowser.
+    """
+    try:
+        from PySide6.QtGui import QGuiApplication, QDesktopServices
+        from PySide6.QtCore import QUrl
+
+        if QGuiApplication.instance() and QDesktopServices.openUrl(QUrl(url)):
+            return
+    except Exception:
+        pass
+    try:
+        subprocess.Popen(
+            ["xdg-open", url],
+            start_new_session=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return
+    except FileNotFoundError:
+        pass
+    except Exception:
+        pass
+    webbrowser.open(url)
 
 
 def run_setup(restart_callback=None):
@@ -75,10 +105,18 @@ def run_setup(restart_callback=None):
             self.progress.setRange(0, 0)  # indeterminate
             self.progress.hide()
 
+            self.link_label = QLabel()
+            self.link_label.setWordWrap(True)
+            self.link_label.setOpenExternalLinks(True)
+            self.link_label.setTextFormat(Qt.TextFormat.RichText)
+            self.link_label.setAlignment(Qt.AlignCenter)
+            self.link_label.hide()
+
             layout.addStretch()
             layout.addWidget(self.btn)
             layout.addWidget(self.progress)
             layout.addWidget(self.status_label)
+            layout.addWidget(self.link_label)
             layout.addStretch()
             self.setLayout(layout)
 
@@ -91,9 +129,15 @@ def run_setup(restart_callback=None):
             try:
                 self._pin_login = MyPlexPinLogin(oauth=True)
                 url = self._pin_login.oauthUrl()
-                webbrowser.open(url)
+                safe = html.escape(url, quote=True)
+                self.link_label.setText(
+                    f"If nothing opens, tap here:<br><a href=\"{safe}\">Open Plex sign-in</a>"
+                )
+                self.link_label.show()
+                open_url_for_login(url)
 
             except Exception as e:
+                self.link_label.hide()
                 self.status_label.setText(f"❌ Failed to start login: {e}")
                 self.btn.setEnabled(True)
                 self.progress.hide()
